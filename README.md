@@ -28,6 +28,8 @@ Cables and other bulk items can be counted without serials. Supplier attribution
 
 ### Testing and updates
 
+This repository uses Git SHA-256. Use a recent Git client when cloning it.
+
 Start with the [operations guide](docs/OPERATIONS.md) for a dedicated Docker Compose environment or native test installation. The demo creates two sites, ten catalog items and four tracked assets. It creates no fictitious server.
 
 Read the [compatibility checklist](COMPATIBILITY.md) before upgrading. Run `python manage.py hwstock_check` before and after the migration. See [how the code works](docs/ARCHITECTURE.md), [security reviews](SECURITY.md) and the [changelog](CHANGELOG.md). NetBox 5 compatibility has not been verified.
@@ -59,6 +61,8 @@ Puoi caricare immagini statiche JPEG o PNG fino a 8 MiB e 24 megapixel ciascuna.
 Cavi e accessori possono essere gestiti a quantità. Per il materiale sfuso, il plugin stima la provenienza applicando il criterio FIFO in ciascuna ubicazione. Tra i componenti tracciati, soltanto quelli in stato **In Stock** contribuiscono alla disponibilità.
 
 ### Prove e aggiornamenti
+
+Il repository usa Git SHA-256. Per clonarlo usa una versione recente di Git.
 
 La [guida operativa](docs/OPERATIONS.md) spiega come preparare un ambiente Docker Compose dedicato o un’installazione nativa di prova. La demo crea due siti, dieci articoli e quattro pezzi tracciati. Non crea server fittizi.
 

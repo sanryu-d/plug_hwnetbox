@@ -2,6 +2,7 @@
 
 ## 0.6.0
 
+- Use a SHA-256-aware checkout action pinned to 7.0.1 and skip container-only steps if checkout fails.
 - Store up to two model photos per catalog item and show them on the dashboard, catalog and individual asset pages.
 - Validate JPEG and PNG uploads, keep sanitized renditions in PostgreSQL and authorize each photo request against its parent item.
 - Add a bilingual README, Codex development credit, English implementation notes, repository update rules, documentation checks and dependency auditing.
