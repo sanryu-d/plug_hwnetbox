@@ -1,0 +1,8 @@
+{% extends 'netbox_hardware_stock/base.html' %}
+{% block stock_content %}
+<div class="card"><div class="card-header"><h2>Storico movimenti</h2></div>
+<div class="table-responsive"><table class="table table-vcenter">
+<thead><tr><th>Data</th><th>Operazione</th><th>Hardware</th><th>Q.tà</th><th>Origine</th><th>Destinazione</th><th>Fornitore</th><th>Server</th><th>Riferimento</th><th>Descrizione</th><th>Utente</th></tr></thead>
+<tbody>{% for m in page %}<tr><td>{{ m.created|date:"d/m/Y H:i" }}</td><td>{{ m.get_kind_display }}</td><td>{{ m.part }}</td><td>{{ m.quantity }}</td><td>{{ m.source|default:"—" }}</td><td>{{ m.destination|default:"—" }}</td><td>{{ m.supplier|default:"—" }}</td><td>{{ m.device|default:"—" }}</td><td>{{ m.reference }}</td><td>{{ m.description }}</td><td>{{ m.actor }}</td></tr>{% empty %}<tr><td colspan="11">Nessun movimento.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card-body">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Precedente</a>{% endif %} Pagina {{ page.number }} di {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Successiva</a>{% endif %}</div></div>
+{% endblock %}

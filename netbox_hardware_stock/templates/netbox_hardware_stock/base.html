@@ -1,0 +1,18 @@
+{% extends 'base/layout.html' %}
+{% block title %}Hardware Stock{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <h1 class="mb-3">Hardware Stock</h1>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" href="{% url 'plugins:netbox_hardware_stock:movement' %}">+ Movimento</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:dashboard' %}">Magazzino</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:history' %}">Movimenti</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'parts' %}">Catalogo</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'categories' %}">Categorie</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'suppliers' %}">Fornitori</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'locations' %}">Ubicazioni</a>
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'targets' %}">Soglie</a>
+  </div>
+  {% block stock_content %}{% endblock %}
+</div>
+{% endblock %}
