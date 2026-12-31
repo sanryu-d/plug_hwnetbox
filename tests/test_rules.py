@@ -33,5 +33,10 @@ class StockRulesTest(unittest.TestCase):
     def test_overflow(self):
         with self.assertRaises(ValueError): rules.next_balance(2147483647,1)
     def test_status(self):
-        for qty, minimum, expected in [(0,2,"Esaurito"),(0,0,"Esaurito"),(1,2,"Sotto scorta"),(2,2,"OK")]:
+        for qty, minimum, expected in [(0,2,"Out of Stock"),(0,0,"Out of Stock"),(1,2,"Low Stock"),(2,2,"Available")]:
             self.assertEqual(rules.stock_status(qty,minimum),expected)
+
+    def test_serial_normalization(self):
+        for value in ("N/A", "unknown", "00000", "To Be Filled By O.E.M.", "not specified"):
+            self.assertEqual(rules.normalize_serial(value), "")
+        self.assertEqual(rules.normalize_serial(" 01-SN-A "), "01-SN-A")

@@ -1,0 +1,11 @@
+{% extends 'netbox_hardware_stock/base.html' %}
+{% block stock_content %}
+{% include 'netbox_hardware_stock/search.html' %}
+<div class="card table-responsive"><table class="table table-vcenter">
+<thead><tr><th>Hardware asset</th><th>Manufacturer</th><th>Serial number</th><th>Asset tag</th><th>Status</th><th>Site</th><th>Location / Device</th></tr></thead>
+<tbody>{% for a in page %}
+<tr><td><a href="{% url 'plugins:netbox_hardware_stock:asset' a.uid %}">{{ a.part }}<br><small>{{ a.uid|stringformat:"s"|slice:":8" }}</small></a></td>
+<td>{{ a.part.manufacturer|default:"—" }}</td><td>{{ a.serial_number|default:"—" }}</td><td>{{ a.asset_tag|default:"—" }}</td>
+<td>{% include 'netbox_hardware_stock/state.html' %}</td><td>{{ a.site }}</td><td>{{ a.device|default:a.location|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="7">No matching assets.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

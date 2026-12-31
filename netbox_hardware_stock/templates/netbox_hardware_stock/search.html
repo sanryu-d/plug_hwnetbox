@@ -1,0 +1,7 @@
+<form class="d-flex gap-2 mb-3">
+  <input type="search" class="form-control" name="q" placeholder="Search" aria-label="Search" value="{{ request.GET.q }}">
+  {% if states %}<select class="form-select" name="state" aria-label="Status"><option value="">All statuses</option>
+  {% for key,value in states %}<option value="{{ key }}" {% if request.GET.state == key %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn btn-primary">Search</button>
+  <a class="btn btn-outline-secondary" href="{{ request.path }}">Reset</a>
+</form>

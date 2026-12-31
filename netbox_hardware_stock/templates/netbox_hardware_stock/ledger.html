@@ -1,0 +1,12 @@
+<div class="card table-responsive">
+<div class="card-header"><h3 class="card-title">Movements · {{ page.paginator.count }}</h3></div>
+<table class="table table-vcenter">
+<thead><tr><th>Date / Operator</th><th>Action</th><th>Part / Asset</th><th>Qty</th><th>From</th><th>To</th><th>Supplier</th><th>Order / Ticket</th><th>Reason</th></tr></thead>
+<tbody>{% for m in page %}<tr>
+<td>{{ m.created|date:"Y-m-d H:i" }}<br>{{ m.actor }}</td><td>{{ m.get_kind_display }}</td>
+<td>{{ m.part }}<br>{% if m.asset %}<a href="{% url 'plugins:netbox_hardware_stock:asset' m.asset.uid %}">{{ m.serial_number|default:m.asset.uid }}</a>{% else %}{{ m.part.part_number }}{% endif %}</td>
+<td>{{ m.quantity }}</td><td>{{ m.origin|default:m.source|default:"—" }}</td><td>{{ m.endpoint|default:m.destination|default:"—" }}</td>
+<td>{% if m.supplier %}<a href="{% url 'plugins:netbox_hardware_stock:purchases' m.supplier.pk %}">{{ m.supplier }}</a>{% endif %}</td>
+<td>{{ m.reference }} {{ m.ticket }}<br>{{ m.purchased|date:"Y-m-d" }}</td><td>{{ m.description }}</td></tr>
+{% empty %}<tr><td colspan="9">No matching movements.</td></tr>{% endfor %}
+</tbody></table></div>

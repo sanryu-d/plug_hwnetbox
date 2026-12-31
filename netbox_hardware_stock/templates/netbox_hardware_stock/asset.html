@@ -1,0 +1,26 @@
+{% extends 'netbox_hardware_stock/base.html' %}
+{% block stock_content %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card card-body">
+    <h2>{{ asset.part }} {% include 'netbox_hardware_stock/state.html' with a=asset %}</h2>
+{% include 'netbox_hardware_stock/photos.html' with part=asset.part size=144 %}
+    <dl class="row">
+      <dt class="col-4">Asset ID</dt><dd class="col-8 text-break">{{ asset.uid }}</dd>
+      <dt class="col-4">Manufacturer</dt><dd class="col-8">{{ asset.part.manufacturer|default:"—" }}</dd>
+      <dt class="col-4">Part number</dt><dd class="col-8">{{ asset.part.part_number|default:"—" }}</dd>
+      <dt class="col-4">Serial number</dt><dd class="col-8">{{ asset.serial_number|default:"—" }}</dd>
+      <dt class="col-4">Asset tag</dt><dd class="col-8">{{ asset.asset_tag|default:"—" }}</dd>
+      <dt class="col-4">Purchased from</dt><dd class="col-8">{{ asset.supplier|default:"—" }}</dd>
+      <dt class="col-4">Purchase date</dt><dd class="col-8">{{ asset.purchased|default:"—" }}</dd>
+      <dt class="col-4">Order</dt><dd class="col-8">{{ asset.order_reference|default:"—" }}</dd>
+      <dt class="col-4">Location</dt><dd class="col-8">{{ asset.location|default:asset.site }}</dd>
+      <dt class="col-4">Condition</dt><dd class="col-8">{{ asset.get_condition_display }}</dd>
+      {% if asset.module_id %}<dt class="col-4">Installed on</dt><dd class="col-8"><a href="{{ asset.device.get_absolute_url }}">{{ asset.device }}</a> / <a href="{{ asset.module.get_absolute_url }}">{{ asset.module }}</a></dd>{% endif %}
+      <dt class="col-4">Description</dt><dd class="col-8">{{ asset.description|default:"—" }}</dd>
+      <dt class="col-4">Notes</dt><dd class="col-8">{{ asset.notes|linebreaksbr|default:"—" }}</dd>
+    </dl>
+  </div></div>
+  {% if form %}<div class="col-lg-6">{% include 'netbox_hardware_stock/fields.html' with heading="Move asset" %}</div>{% endif %}
+</div>
+{% include 'netbox_hardware_stock/ledger.html' %}
+{% endblock %}

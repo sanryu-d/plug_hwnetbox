@@ -1,18 +1,76 @@
 {% extends 'netbox_hardware_stock/base.html' %}
 {% block stock_content %}
-<div class="row g-3 mb-4">
-  <div class="col"><div class="card"><div class="card-body">Pezzi disponibili<h2>{{ total }}</h2></div></div></div>
-  <div class="col"><div class="card"><div class="card-body">Esauriti<h2 class="text-danger">{{ zero }}</h2></div></div></div>
-  <div class="col"><div class="card"><div class="card-body">Sotto scorta<h2 class="text-warning">{{ low }}</h2></div></div></div>
+<div class="row g-2 mb-3">
+  <div class="col"><div class="card card-body">Available units<h2 class="mb-0">{{ total }}</h2></div></div>
+  <div class="col"><div class="card card-body">Low stock<h2 class="mb-0 text-warning">{{ low }}</h2></div></div>
+  <div class="col"><div class="card card-body">Out of stock<h2 class="mb-0 text-danger">{{ zero }}</h2></div></div>
+  <div class="col"><a class="card card-body" href="{% url 'plugins:netbox_hardware_stock:low' %}">Active alerts<h2 class="mb-0">{{ alerts }}</h2></a></div>
 </div>
-<form method="get" class="row g-2 mb-3">
-  <div class="col"><input name="q" value="{{ q }}" class="form-control" placeholder="Cerca hardware o part number"></div>
-  <div class="col"><select class="form-select" name="site"><option value="">Tutti i Datacenter</option>{% for id,name in sites %}<option value="{{ id }}" {% if id|stringformat:"s" == current_site %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
-  <div class="col"><select class="form-select" name="status"><option value="">Tutti gli stati</option><option value="zero" {% if status == 'zero' %}selected{% endif %}>Esauriti</option><option value="low" {% if status == 'low' %}selected{% endif %}>Sotto scorta</option><option value="ok" {% if status == 'ok' %}selected{% endif %}>OK</option></select></div>
-  <div class="col-auto"><button class="btn btn-primary">Filtra</button></div>
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2">
+    {% for field in filters %}
+    <div class="col-12 col-sm-6 col-xl-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}{{ field.errors }}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-primary">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ request.path }}">Reset</a>
+    {% if mode == 'low' %}<a class="btn btn-success ms-auto" href="{% url 'plugins:netbox_hardware_stock:export' %}?{{ request.GET.urlencode }}">Export purchase list</a>
+    {% elif perms.netbox_hardware_stock.add_hardwarepart %}<a class="btn btn-outline-primary ms-auto" href="{% url 'plugins:netbox_hardware_stock:add' 'parts' %}">+ Catalog item</a>{% endif %}
+  </div>
 </form>
-<div class="card mb-4"><div class="card-header"><h3 class="card-title">Disponibilità per Datacenter</h3></div><div class="table-responsive"><table class="table table-vcenter">
-<thead><tr><th>Articolo</th><th>Datacenter</th><th>Quantità</th><th>Minimo</th><th>Stato</th></tr></thead>
-<tbody>{% for r in rows %}<tr><td>{{ r.target.part }}<div class="text-muted">{{ r.target.part.part_number }}</div></td><td>{{ r.target.site }}</td><td>{{ r.quantity }}</td><td><a href="{% url 'plugins:netbox_hardware_stock:edit' 'targets' r.target.pk %}">{{ r.target.minimum }}</a></td><td>{% if r.status == 'Esaurito' %}<span class="badge bg-red text-white">Esaurito</span>{% elif r.status == 'Sotto scorta' %}<span class="badge bg-yellow text-dark">Sotto scorta</span>{% else %}<span class="badge bg-green text-white">OK</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nessun risultato. Crea una soglia o registra un carico.</td></tr>{% endfor %}</tbody></table></div></div>
-<div class="card"><div class="card-header"><h3 class="card-title">Ubicazioni e quantità</h3></div><div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Articolo</th><th>Datacenter</th><th>Ubicazione</th><th>Quantità</th></tr></thead><tbody>{% for l in levels %}<tr><td>{{ l.part }}</td><td>{{ l.location.site }}</td><td>{{ l.location.name }}</td><td>{{ l.quantity }}</td></tr>{% empty %}<tr><td colspan="4">Nessun movimento registrato.</td></tr>{% endfor %}</tbody></table></div></div>
+{% if mode != 'stock' %}
+<div class="card mb-4">
+  <div class="card-header"><h3 class="card-title">{% if mode == 'low' %}Reorder list{% else %}Stock by site{% endif %}</h3></div>
+  <div class="table-responsive"><table class="table table-vcenter">
+    <thead><tr>
+      <th>Name</th><th>Manufacturer</th><th>Category</th><th>Part number</th>
+      <th>Site</th><th>Available</th><th>Minimum</th><th>Status</th>{% if mode == 'low' %}<th>Order</th><th>Alert since</th>{% endif %}
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+      {% with part=r.target.part %}
+      <tr>
+        <td>{% include 'netbox_hardware_stock/photos.html' with part=part size=48 %}{% if perms.netbox_hardware_stock.change_hardwarepart %}<a href="{% url 'plugins:netbox_hardware_stock:edit' 'parts' part.pk %}">{{ part.name }}</a>{% else %}{{ part.name }}{% endif %}</td>
+        <td>{{ part.manufacturer|default:"—" }}</td><td>{{ part.category }}</td><td>{{ part.part_number|default:"—" }}</td>
+        <td>{{ r.target.site }}</td><td>{{ r.quantity }}</td>
+        <td><a href="{% url 'plugins:netbox_hardware_stock:edit' 'targets' r.target.pk %}">{{ r.target.minimum }}</a></td>
+        <td><span class="badge {% if r.status == 'Out of Stock' %}bg-red text-white{% elif r.status == 'Low Stock' %}bg-yellow text-dark{% else %}bg-green text-white{% endif %}">{{ r.status }}</span></td>
+        {% if mode == 'low' %}<td>{{ r.order }}</td><td>{{ r.target.alert_since|date:"Y-m-d H:i"|default:"—" }}</td>{% endif %}
+      </tr>
+      {% endwith %}
+      {% empty %}<tr><td colspan="10">No matching items.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <div class="card-footer text-muted">Thresholds and reorder quantities always use the full site balance.</div>
+</div>
+{% endif %}
+{% if mode != 'low' %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Available stock</h3></div>
+  <div class="table-responsive"><table class="table table-vcenter">
+    <thead><tr><th>Name</th><th>Manufacturer</th><th>Category</th><th>Part number</th>
+      <th>Serial number / Asset</th><th>Purchased from</th><th>Location</th><th>Quantity</th></tr></thead>
+    <tbody>
+      {% for r in rows %}{% for lot in r.lots %}
+      <tr>
+        <td>{{ r.target.part.name }}</td><td>{{ r.target.part.manufacturer|default:"—" }}</td>
+        <td>{{ r.target.part.category }}</td><td>{{ r.target.part.part_number|default:"—" }}</td>
+        <td>{% if lot.asset %}<a href="{% url 'plugins:netbox_hardware_stock:asset' lot.asset.uid %}">{{ lot.asset.serial_number|default:lot.asset.asset_tag|default:lot.asset.uid }}</a>
+          {% elif lot.can_identify and perms.netbox_hardware_stock.add_hardwareasset %}
+          <a href="{% url 'plugins:netbox_hardware_stock:identify' lot.level.pk lot.supplier.pk|default:0 %}">Track one unit</a>
+          {% else %}Bulk{% endif %}</td>
+        <td>{% if lot.supplier %}<a href="{% url 'plugins:netbox_hardware_stock:purchases' lot.supplier.pk %}">{{ lot.supplier }}</a>{% else %}—{% endif %}</td>
+        <td>{{ lot.level.location }}</td><td>{{ lot.quantity }}</td>
+      </tr>
+      {% endfor %}{% endfor %}
+      {% if not total %}<tr><td colspan="8">No available units.</td></tr>{% endif %}
+    </tbody>
+  </table></div>
+  <div class="card-footer text-muted">Bulk supplier attribution uses first-in, first-out per bin.</div>
+</div>
+{% endif %}
 {% endblock %}

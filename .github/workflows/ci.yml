@@ -1,0 +1,48 @@
+name: Hardware Stock
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Optional NetBox candidate image
+        required: false
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NETBOX_IMAGE: ${{ inputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require version and documentation updates
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: python3 dev/check_update.py "$BASE" "$GITHUB_SHA"
+      - run: python3 -m unittest discover -s tests -v
+      - run: sh dev/init-env.sh
+      - run: docker compose up --build --wait --wait-timeout 1200
+      - name: Validate migrations and lifecycle
+        run: |
+          docker compose exec -T netbox python manage.py check
+          docker compose exec -T netbox python manage.py migrate --check
+          docker compose exec -T netbox python manage.py makemigrations netbox_hardware_stock --check --dry-run
+          docker compose exec -T netbox python manage.py seed_hardware_demo
+          docker compose exec -T netbox python manage.py seed_hardware_demo
+          docker compose exec -T netbox python manage.py hwstock_check
+          docker compose exec -T netbox python manage.py test netbox_hardware_stock.tests --noinput
+      - name: Audit the installed NetBox runtime
+        if: success() || failure()
+        run: |
+          docker compose exec -T netbox python -c 'from importlib.metadata import distributions; print("\n".join(sorted({d.name+"=="+d.version for d in distributions() if d.name.lower().replace("_","-") not in {"netbox-hardware-stock","netbox"}})))' > runtime.txt
+          test -s runtime.txt
+          python3 -m venv .audit
+          .audit/bin/pip install pip-audit
+          PATH="$PWD/.audit/bin:$PATH" python3 dev/audit.py runtime.txt
+      - if: always()
+        run: docker compose down -v

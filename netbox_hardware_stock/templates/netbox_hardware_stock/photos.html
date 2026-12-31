@@ -1,0 +1,11 @@
+{% if perms.netbox_hardware_stock.view_hardwarepart %}
+<div class="d-flex gap-2 flex-wrap">
+  {% for photo in part.photos.all %}
+    <a href="{% url 'plugins:netbox_hardware_stock:photo' part.pk photo.slot %}" target="_blank" rel="noopener">
+      <img class="rounded border object-fit-contain bg-white" loading="lazy"
+           src="{% url 'plugins:netbox_hardware_stock:photo' part.pk photo.slot %}?thumb=1"
+           alt="{{ part.name }} · model photo {{ photo.slot }}" width="{{ size|default:60 }}" height="{{ size|default:60 }}">
+    </a>
+  {% endfor %}
+</div>
+{% endif %}

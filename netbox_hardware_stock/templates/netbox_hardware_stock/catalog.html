@@ -1,8 +1,40 @@
 {% extends 'netbox_hardware_stock/base.html' %}
 {% block stock_content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2>{{ heading }}</h2><a class="btn btn-primary" href="{% url 'plugins:netbox_hardware_stock:add' kind %}">+ Aggiungi</a></div>
-<div class="card"><div class="table-responsive"><table class="table table-vcenter">
-<thead><tr><th>Nome</th><th>Dettagli</th><th></th></tr></thead>
-<tbody>{% for obj in objects %}<tr><td>{% if kind == 'targets' %}{{ obj.part }}{% else %}{{ obj }}{% endif %}</td><td>{% if kind == 'targets' %}{{ obj.site }} — minimo {{ obj.minimum }}{% else %}{{ obj.description }} {{ obj.part_number }}{% endif %}</td><td><a class="btn btn-sm btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:edit' kind obj.pk %}">Modifica</a></td></tr>{% empty %}<tr><td colspan="3">Nessun elemento.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>{{ heading }}</h2>
+  <a class="btn btn-primary" href="{% url 'plugins:netbox_hardware_stock:add' kind %}">+ Add</a>
+</div>
+{% include 'netbox_hardware_stock/search.html' %}
+<div class="card table-responsive"><table class="table table-vcenter">
+  <thead><tr>
+    <th>Name</th>
+    {% if kind == 'parts' %}<th>Manufacturer</th><th>Category</th><th>Part number</th><th>Module type</th><th>Compatibility</th>{% endif %}
+    {% if kind == 'suppliers' %}<th>Receipts</th><th>Units purchased</th>{% endif %}
+    <th>Details</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for obj in page %}
+    <tr>
+      {% if kind == 'suppliers' %}
+        <td><a href="{% url 'plugins:netbox_hardware_stock:purchases' obj.pk %}">{{ obj.name }}</a></td>
+        <td>{{ obj.receipts }}</td><td>{{ obj.units }}</td>
+      {% elif kind == 'parts' %}
+        <td>{% include 'netbox_hardware_stock/photos.html' with part=obj size=64 %}{{ obj }}{% if obj.serialized %} <span class="badge bg-blue text-white">Tracked</span>{% endif %}</td>
+        <td>{{ obj.manufacturer|default:"—" }}</td><td>{{ obj.category }}</td><td>{{ obj.part_number }}</td>
+        <td>{% if obj.module_type %}<a href="{{ obj.module_type.get_absolute_url }}">{{ obj.module_type }}</a>{% else %}—{% endif %}</td>
+        <td>{{ obj.compatibility }}</td>
+      {% elif kind == 'targets' %}
+        <td>{{ obj.part }}</td>
+      {% else %}
+        <td>{{ obj }}</td>
+      {% endif %}
+      <td>{% if kind == 'targets' %}{{ obj.site }} · Minimum {{ obj.minimum }} · Alerts {{ obj.notify|yesno:"on,off" }}{% else %}{{ obj.description }}{% endif %}</td>
+      <td class="text-end">
+        {% if kind == 'suppliers' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'plugins:netbox_hardware_stock:purchases' obj.pk %}">Purchases</a>{% endif %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:edit' kind obj.pk %}">Edit</a>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="8">No results.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
 {% endblock %}

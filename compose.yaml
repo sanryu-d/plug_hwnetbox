@@ -1,0 +1,55 @@
+name: hardware-stock-dev
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "netbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  netbox:
+    build:
+      context: .
+      dockerfile: dev/Dockerfile
+      args:
+        NETBOX_IMAGE: ${NETBOX_IMAGE:-netboxcommunity/netbox:v4.7.8@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716}
+    user: "netbox:root"
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      DB_HOST: database
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      REDIS_HOST: cache
+      REDIS_CACHE_HOST: cache
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      API_TOKEN_PEPPER_1: ${API_TOKEN_PEPPER_1:?Set API_TOKEN_PEPPER_1}
+      ALLOWED_HOSTS: "localhost 127.0.0.1"
+      SKIP_SUPERUSER: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      start_period: 12m
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  pgdata:

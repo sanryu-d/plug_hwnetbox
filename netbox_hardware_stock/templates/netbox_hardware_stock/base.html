@@ -2,17 +2,28 @@
 {% block title %}Hardware Stock{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h1 class="mb-3">Hardware Stock</h1>
-  <div class="d-flex flex-wrap gap-2 mb-4">
-    <a class="btn btn-primary" href="{% url 'plugins:netbox_hardware_stock:movement' %}">+ Movimento</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:dashboard' %}">Magazzino</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:history' %}">Movimenti</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'parts' %}">Catalogo</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'categories' %}">Categorie</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'suppliers' %}">Fornitori</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'locations' %}">Ubicazioni</a>
-    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_hardware_stock:catalog' 'targets' %}">Soglie</a>
+  <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <h1 class="me-auto mb-0">Hardware Stock</h1>
+    {% if perms.netbox_hardware_stock.add_stockmovement %}<a class="btn btn-primary" href="{% url 'plugins:netbox_hardware_stock:movement' %}">+ New movement</a>{% endif %}
   </div>
+  <nav class="nav nav-tabs mb-3">
+    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:dashboard' %}">Dashboard</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'stock' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:stock' %}">Stock</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'parts' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:parts' %}">Hardware Catalog</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'assets' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:assets' %}">Hardware Assets</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'low' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:low' %}">Low Stock</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:history' %}">Movements</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'suppliers' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:suppliers' %}">Suppliers</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'locations' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:locations' %}">Storage Locations</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'targets' %}active{% endif %}" href="{% url 'plugins:netbox_hardware_stock:targets' %}">Thresholds</a>
+  </nav>
   {% block stock_content %}{% endblock %}
+  {% if page.has_other_pages %}
+    <div class="d-flex gap-3 align-items-center my-3">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+      Page {{ page.number }} of {{ page.paginator.num_pages }}
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

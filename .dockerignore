@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!netbox_hardware_stock/
+!netbox_hardware_stock/**
+!dev/
+!dev/plugins.py
+**/__pycache__/
+**/*.pyc
